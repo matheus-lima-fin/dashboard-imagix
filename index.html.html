@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>IMAGIX América Latina · Dashboard de Tesouraria</title>
+  
+  <!-- IBM Plex Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Approved CDN: Chart.js & Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces - Carbon System */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #ffffff;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #edf5ff;
+      --primary-border: #a6c8ff;
+      --on-primary-container: #002d9c;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #198038;
+      --positive-bg: #defbe6;
+      --positive-text: #0e6027;
+      --warning: #b28600;
+      --warning-bg: #fdf3d1;
+      --warning-text: #684e00;
+      --error-bg: #fff1f1;
+      --error-text: #a2191f;
+      --focus: #0f62fe;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded-xs: 0.125rem;
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Type scale */
+      --display-size: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+      --headline-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+      --subhead-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+      --body-size: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+      --label-size: 0.75rem;
+
+      /* Transitions */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 200ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Accessibility Focus */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout Containers */
+    .app-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Executive Top Masthead */
+    .masthead {
+      background-color: var(--background);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .masthead-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-eyebrow {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .brand-eyebrow .pill-badge {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      padding: 1px 6px;
+      font-size: 0.7rem;
+      border-radius: var(--rounded);
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .meta-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 4px 8px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      border-radius: var(--rounded);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-tag strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .meta-tag.tag-alert {
+      background: var(--error-bg);
+      border-color: #ffd7d9;
+      color: var(--error-text);
+    }
+
+    .meta-tag.tag-info {
+      background: var(--primary-container);
+      border-color: var(--primary-border);
+      color: var(--on-primary-container);
+    }
+
+    /* Navigation Bar */
+    .nav-bar {
+      background: var(--background);
+      border-bottom: 1px solid var(--outline-variant);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+      display: flex;
+      gap: var(--space-md);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-family: var(--font-headline);
+      font-size: var(--body-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-btn:hover {
+      color: var(--on-surface);
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-btn .badge-count {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      color: var(--on-surface);
+    }
+
+    .nav-btn.active .badge-count {
+      background: var(--primary-container);
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    .main-content {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Top Strip: Quick Diagnostic & Immediate Gap */
+    .diagnostic-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .diag-card {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid var(--outline);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .diag-card.critical {
+      border-bottom-color: var(--error);
+    }
+
+    .diag-card.warning {
+      border-bottom-color: var(--warning);
+    }
+
+    .diag-card.success {
+      border-bottom-color: var(--tertiary);
+    }
+
+    .diag-card.info {
+      border-bottom-color: var(--primary);
+    }
+
+    .diag-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .diag-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-top: 2px;
+    }
+
+    .diag-value {
+      font-family: var(--font-label);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+
+    .diag-subtext {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Sections Shared Styling */
+    .section-panel {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      box-shadow: var(--shadow-1);
+    }
+
+    .section-header {
+      padding: var(--space-md) var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      background: #fafafa;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .section-number {
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--on-surface);
+      color: var(--background);
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--rounded-xs);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      margin-top: 1px;
+    }
+
+    .section-body {
+      padding: var(--space-lg);
+    }
+
+    /* Segmented Controls & Buttons */
+    .control-group {
+      display: inline-flex;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      padding: 2px;
+      border-radius: var(--rounded);
+      gap: 2px;
+    }
+
+    .control-btn {
+      background: transparent;
+      border: none;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      color: var(--on-surface-variant);
+      border-radius: var(--rounded-xs);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--dur-micro) var(--ease-out);
+    }
+
+    .control-btn:hover {
+      color: var(--on-surface);
+    }
+
+    .control-btn.active {
+      background: var(--background);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      font-weight: 600;
+    }
+
+    /* SECTION 1: Plano de Liquidez */
+    .liquidity-summary-banner {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    @media (max-width: 900px) {
+      .liquidity-summary-banner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .banner-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .banner-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    .banner-value {
+      font-family: var(--font-label);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      margin-top: 6px;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--outline-variant);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: var(--body-size);
+    }
+
+    .data-table th {
+      background: #f4f4f4;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--outline-variant);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr {
+      transition: background var(--dur-micro) var(--ease-out);
+    }
+
+    .data-table tbody tr:hover {
+      background: #f8f9fa;
+    }
+
+    .data-table tbody tr.inactive {
+      opacity: 0.45;
+      background: #fafafa;
+    }
+
+    .row-checkbox {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    .cell-initiative {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .initiative-name {
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .initiative-desc {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+    }
+
+    .badge-timeline {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .impact-val {
+      font-family: var(--font-label);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--tertiary);
+      white-space: nowrap;
+    }
+
+    /* SECTION 2: Política de Hedge */
+    .hedge-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    @media (max-width: 992px) {
+      .hedge-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hedge-structure-box {
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .hedge-bars-container {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .bar-segment-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar-label-group {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+
+    .bar-label-group strong {
+      font-weight: 600;
+    }
+
+    .bar-visual-track {
+      height: 14px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-xs);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-visual-fill {
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .fill-natural {
+      background: #005d5d; /* Teal */
+    }
+
+    .fill-ndf {
+      background: var(--primary); /* Blue */
+    }
+
+    .fill-residual {
+      background: #8d8d8d; /* Gray */
+    }
+
+    .hedge-cards-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+    }
+
+    .hedge-type-card {
+      padding: var(--space-md);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hedge-type-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .hedge-type-card.natural {
+      border-left: 3px solid #005d5d;
+    }
+
+    .hedge-type-card.ndf {
+      border-left: 3px solid var(--primary);
+    }
+
+    .hedge-simulator-card {
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .sim-slider-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .sim-slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sim-slider-header span {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .sim-slider-header strong {
+      font-family: var(--font-label);
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .custom-range {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .sim-outcomes-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .sim-outcomes-table th {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .sim-outcomes-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .sim-outcomes-table tr.highlight {
+      background: var(--primary-container);
+      font-weight: 600;
+    }
+
+    /* SECTION 3: KPIs Financeiros */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-card {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid var(--primary);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .kpi-card:hover {
+      box-shadow: var(--shadow-2);
+      transform: translateY(-2px);
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .kpi-cat {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-status-badge {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: var(--rounded);
+    }
+
+    .badge-crit {
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .badge-prog {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .badge-ok {
+      background: var(--positive-bg);
+      color: var(--positive-text);
+    }
+
+    .kpi-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+
+    .kpi-numbers-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: var(--space-xs);
+    }
+
+    .kpi-val-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kpi-label-small {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-current-val {
+      font-family: var(--font-label);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+
+    .kpi-target-val {
+      font-family: var(--font-label);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .kpi-meter {
+      height: 6px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .kpi-meter-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 50%;
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    .kpi-note {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      line-height: 1.3;
+    }
+
+    /* SECTION 4: Análise de Cenários */
+    .scenario-container {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .scenario-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+    }
+
+    .scenario-cards-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-md);
+    }
+
+    @media (max-width: 840px) {
+      .scenario-cards-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .scenario-card {
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      cursor: pointer;
+      position: relative;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .scenario-card:hover {
+      border-color: var(--outline);
+    }
+
+    .scenario-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+      background: #fafcff;
+    }
+
+    .scenario-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .scenario-badge {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: var(--rounded-xs);
+    }
+
+    .badge-pes {
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .badge-base {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .badge-oti {
+      background: var(--positive-bg);
+      color: var(--positive-text);
+    }
+
+    .scenario-cash-num {
+      font-family: var(--font-label);
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+
+    .scenario-diff-tag {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .diff-pos {
+      color: var(--tertiary);
+    }
+
+    .diff-neg {
+      color: var(--error);
+    }
+
+    .scenario-breakdown-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    .scenario-breakdown-list li {
+      display: flex;
+      justify-content: space-between;
+      color: var(--on-surface-variant);
+    }
+
+    .scenario-breakdown-list li strong {
+      font-family: var(--font-label);
+      color: var(--on-surface);
+    }
+
+    /* Scenario Chart & Waterfall */
+    .scenario-viz-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    @media (max-width: 992px) {
+      .scenario-viz-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-panel {
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      min-height: 320px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chart-canvas-container {
+      position: relative;
+      flex: 1;
+      min-height: 240px;
+      width: 100%;
+    }
+
+    .waterfall-panel {
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .waterfall-step {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      font-size: 0.825rem;
+    }
+
+    .waterfall-step.result {
+      background: var(--on-surface);
+      color: var(--background);
+      font-weight: 600;
+      border-color: var(--on-surface);
+    }
+
+    .waterfall-step.result strong {
+      color: #56d364;
+      font-family: var(--font-label);
+      font-size: 1rem;
+    }
+
+    .waterfall-step strong {
+      font-family: var(--font-label);
+    }
+
+    /* Footer */
+    .executive-footer {
+      border-top: 1px solid var(--outline-variant);
+      background: var(--background);
+      padding: var(--space-md) var(--space-lg);
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    /* Modal / Tooltip Drawer for details */
+    .detail-pill {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      background: #eee;
+      border-radius: var(--rounded-xs);
+    }
+
+    /* Print / PDF view clean */
+    @media print {
+      .nav-bar, .control-group {
+        display: none;
+      }
+      .section-panel {
+        box-shadow: none;
+        break-inside: avoid;
+        margin-bottom: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <api-shim></api-shim>
+
+  <div class="app-wrapper">
+    <!-- Executive Top Masthead -->
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="brand-block">
+          <div class="brand-eyebrow">
+            <span>CASE DE TESOURARIA · IBTC / ÂNIMA</span>
+            <span class="pill-badge">SÃO PAULO HUB</span>
+          </div>
+          <div class="brand-title-wrap">
+            <h1 class="brand-title">IMAGIX América Latina</h1>
+            <span class="brand-subtitle">Do risco de caixa à reconstrução da confiança · Reestruturação Regional</span>
+          </div>
+        </div>
+        
+        <div class="meta-pills">
+          <div class="meta-tag tag-alert">
+            <i data-lucide="alert-triangle" style="width: 14px; height: 14px;"></i>
+            <span>Gap Imediato 45d: <strong>-US$ 3,0M</strong></span>
+          </div>
+          <div class="meta-tag">
+            <span>Receita Anual: <strong>US$ 1,0 Bi (≈15% Global)</strong></span>
+          </div>
+          <div class="meta-tag tag-info">
+            <i data-lucide="globe" style="width: 14px; height: 14px;"></i>
+            <span>Operação: <strong>BR · MX · CL · CO</strong></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sub Navigation Tabs -->
+    <nav class="nav-bar" aria-label="Navegação das Seções da Tesouraria">
+      <div class="nav-inner">
+        <button class="nav-btn active" onclick="scrollToSection('sec-liquidez')" id="nav-btn-liquidez">
+          <i data-lucide="trending-up" style="width: 16px; height: 16px;"></i>
+          <span>1. Plano de Liquidez</span>
+          <span class="badge-count">5 Iniciativas</span>
+        </button>
+        <button class="nav-btn" onclick="scrollToSection('sec-hedge')" id="nav-btn-hedge">
+          <i data-lucide="shield-check" style="width: 16px; height: 16px;"></i>
+          <span>2. Política de Hedge</span>
+          <span class="badge-count">70% Híbrido</span>
+        </button>
+        <button class="nav-btn" onclick="scrollToSection('sec-kpis')" id="nav-btn-kpis">
+          <i data-lucide="bar-chart-2" style="width: 16px; height: 16px;"></i>
+          <span>3. KPIs Financeiros</span>
+          <span class="badge-count">5 Metas</span>
+        </button>
+        <button class="nav-btn" onclick="scrollToSection('sec-cenarios')" id="nav-btn-cenarios">
+          <i data-lucide="layers" style="width: 16px; height: 16px;"></i>
+          <span>4. Análise de Cenários</span>
+          <span class="badge-count">90 Dias</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="main-content">
+
+      <!-- Executive Diagnostic Snapshot Strip -->
+      <section class="diagnostic-strip" aria-label="Diagnóstico Imediato da Tesouraria">
+        <div class="diag-card critical">
+          <div class="diag-label">
+            <span>Caixa Disponível</span>
+            <span class="detail-pill">Posição D0</span>
+          </div>
+          <div class="diag-value-row">
+            <span class="diag-value">US$ 18,0M</span>
+          </div>
+          <span class="diag-subtext">Obrigações em 45 dias: <strong>US$ 21,0M</strong></span>
+        </div>
+
+        <div class="diag-card warning">
+          <div class="diag-label">
+            <span>Déficit Imediato (45d)</span>
+            <span class="detail-pill">Liquidez Crítica</span>
+          </div>
+          <div class="diag-value-row">
+            <span class="diag-value" style="color: var(--error);">-US$ 3,0M</span>
+          </div>
+          <span class="diag-subtext">Distância da meta da matriz: <strong>US$ 7,0M</strong></span>
+        </div>
+
+        <div class="diag-card info">
+          <div class="diag-label">
+            <span>Meta Caixa Mínimo</span>
+            <span class="detail-pill">Matriz NY</span>
+          </div>
+          <div class="diag-value-row">
+            <span class="diag-value">US$ 25,0M</span>
+          </div>
+          <span class="diag-subtext">Reserva mandatória de sobrevivência</span>
+        </div>
+
+        <div class="diag-card warning">
+          <div class="diag-label">
+            <span>Custo Médio de Captação</span>
+            <span class="detail-pill">WACC Regional</span>
+          </div>
+          <div class="diag-value-row">
+            <span class="diag-value">18,0% <span style="font-size: 1rem; font-weight: 500;">a.a.</span></span>
+          </div>
+          <span class="diag-subtext">Meta de reestruturação: <strong>≤ 12,0% a.a.</strong></span>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           SEÇÃO 1: PLANO DE LIQUIDEZ (90 DIAS)
+           ========================================== -->
+      <section class="section-panel" id="sec-liquidez">
+        <header class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-number">1</span>
+            <div>
+              <h2 class="section-title">Plano de Liquidez Corporativo (90 Dias)</h2>
+              <p class="section-subtitle">As cinco iniciativas de reequilíbrio de caixa, prazos e impactos monetários</p>
+            </div>
+          </div>
+          <div class="control-group" role="group" aria-label="Filtro de Iniciativas por Prazo">
+            <button class="control-btn active" onclick="filterInitiatives('all', this)">Todas (5)</button>
+            <button class="control-btn" onclick="filterInitiatives('short', this)">≤ 30 Dias</button>
+            <button class="control-btn" onclick="filterInitiatives('medium', this)">45 Dias</button>
+            <button class="control-btn" onclick="filterInitiatives('long', this)">90 Dias</button>
+          </div>
+        </header>
+
+        <div class="section-body">
+          <!-- Summary Live Banner -->
+          <div class="liquidity-summary-banner">
+            <div class="banner-stat">
+              <span class="banner-label">Impacto Total das Iniciativas Ativas</span>
+              <span class="banner-value" id="liq-total-impact">US$ 20,5M</span>
+              <div class="progress-track" title="Progresso em relação ao potencial máximo de US$ 20.5M">
+                <div class="progress-fill" id="liq-progress-bar" style="width: 100%;"></div>
+              </div>
+            </div>
+            <div class="banner-stat">
+              <span class="banner-label">Déficit Imediato (US$ 3M)</span>
+              <span class="banner-value" id="liq-coverage-deficit" style="color: var(--tertiary);">Superado (683%)</span>
+              <span style="font-size: 0.75rem; color: var(--on-surface-variant);">Liquidez imediata restabelecida</span>
+            </div>
+            <div class="banner-stat">
+              <span class="banner-label">Caixa Projetado (com base)</span>
+              <span class="banner-value" id="liq-projected-cash">US$ 32,9M</span>
+              <span style="font-size: 0.75rem; color: var(--tertiary); font-weight: 600;">+US$ 7,9M acima da meta</span>
+            </div>
+          </div>
+
+          <!-- Initiatives Table -->
+          <div class="table-container">
+            <table class="data-table" aria-label="Detalhamento das 5 iniciativas de liquidez">
+              <thead>
+                <tr>
+                  <th style="width: 44px; text-align: center;">Ativo</th>
+                  <th>Iniciativa & Detalhamento Estratégico</th>
+                  <th>Prazo</th>
+                  <th>Foco / Alavanca</th>
+                  <th style="text-align: right;">Impacto no Caixa</th>
+                  <th style="text-align: center;">Status</th>
+                </tr>
+              </thead>
+              <tbody id="initiatives-table-body">
+                <tr data-tier="short" data-id="1">
+                  <td style="text-align: center;">
+                    <input type="checkbox" class="row-checkbox" checked onchange="toggleInitiative(1, this.checked)" aria-label="Alternar Antecipação de Recebíveis">
+                  </td>
+                  <td>
+                    <div class="cell-initiative">
+                      <span class="initiative-name">1. Antecipação de Recebíveis & Cash Pooling</span>
+                      <span class="initiative-desc">Transferência de recebíveis em dólar (70% das receitas) para a tesouraria corporativa em NY em troca de funding imediato a taxas globais, evitando juros locais de 18% a.a.</span>
+                    </div>
+                  </td>
+                  <td><span class="badge-timeline">15 dias</span></td>
+                  <td><span class="detail-pill">Funding Matriz</span></td>
+                  <td style="text-align: right;"><span class="impact-val">+US$ 5,0M</span></td>
+                  <td style="text-align: center;"><span class="kpi-status-badge badge-ok">Prioridade 1</span></td>
+                </tr>
+
+                <tr data-tier="short" data-id="2">
+                  <td style="text-align: center;">
+                    <input type="checkbox" class="row-checkbox" checked onchange="toggleInitiative(2, this.checked)" aria-label="Alternar Readequação de Capital de Giro">
+                  </td>
+                  <td>
+                    <div class="cell-initiative">
+                      <span class="initiative-name">2. Readequação do Ciclo de Capital de Giro (DSO e DPO)</span>
+                      <span class="initiative-desc">Eliminação do descasamento temporal de 14 dias: concessão de desconto financeiro pontual para recebimento (DSO de 62 para 55d) e repactuação comercial de fornecedores (DPO de 48 para 55d).</span>
+                    </div>
+                  </td>
+                  <td><span class="badge-timeline">30 dias</span></td>
+                  <td><span class="detail-pill">Capital de Giro</span></td>
+                  <td style="text-align: right;"><span class="impact-val">+US$ 4,5M</span></td>
+                  <td style="text-align: center;"><span class="kpi-status-badge badge-ok">Operacional</span></td>
+                </tr>
+
+                <tr data-tier="medium" data-id="3">
+                  <td style="text-align: center;">
+                    <input type="checkbox" class="row-checkbox" checked onchange="toggleInitiative(3, this.checked)" aria-label="Alternar Dashboard de Tesouraria Digital">
+                  </td>
+                  <td>
+                    <div class="cell-initiative">
+                      <span class="initiative-name">3. Dashboard de Tesouraria Digital com Inteligência Artificial</span>
+                      <span class="initiative-desc">Implantação de console preditivo para cash forecast diário/semanal por país (BR, MX, CL, CO). Redução de multas, juros de atraso e elevação da precisão do forecast de 88% para ≥ 95%.</span>
+                    </div>
+                  </td>
+                  <td><span class="badge-timeline">45 dias</span></td>
+                  <td><span class="detail-pill">Tecnologia & Governança</span></td>
+                  <td style="text-align: right;"><span class="impact-val">+US$ 1,5M</span></td>
+                  <td style="text-align: center;"><span class="kpi-status-badge badge-prog">Em Implantação</span></td>
+                </tr>
+
+                <tr data-tier="medium" data-id="4">
+                  <td style="text-align: center;">
+                    <input type="checkbox" class="row-checkbox" checked onchange="toggleInitiative(4, this.checked)" aria-label="Alternar Alongamento do Passivo">
+                  </td>
+                  <td>
+                    <div class="cell-initiative">
+                      <span class="initiative-name">4. Alongamento do Passivo de Curto Prazo (Carência 180 dias)</span>
+                      <span class="initiative-desc">Renegociação das amortizações bancárias regionais imediatas (US$ 21M vincendas em 45d), convertendo o principal de curto prazo em linhas de médio prazo com 180 dias de carência.</span>
+                    </div>
+                  </td>
+                  <td><span class="badge-timeline">45 dias</span></td>
+                  <td><span class="detail-pill">Preservação de Caixa</span></td>
+                  <td style="text-align: right;"><span class="impact-val">+US$ 3,5M</span></td>
+                  <td style="text-align: center;"><span class="kpi-status-badge badge-prog">Negociação</span></td>
+                </tr>
+
+                <tr data-tier="long" data-id="5">
+                  <td style="text-align: center;">
+                    <input type="checkbox" class="row-checkbox" checked onchange="toggleInitiative(5, this.checked)" aria-label="Alternar Captação Sustentável ESG">
+                  </td>
+                  <td>
+                    <div class="cell-initiative">
+                      <span class="initiative-name">5. Captação Estruturada Sustentável (ESG) & Hedge Natural</span>
+                      <span class="initiative-desc">Emissão de notas/títulos vinculados a metas de sustentabilidade (ESG) com spread reduzido, recompondo a estrutura de capital de longo prazo e alinhando receitas e custos por moeda.</span>
+                    </div>
+                  </td>
+                  <td><span class="badge-timeline">90 dias</span></td>
+                  <td><span class="detail-pill">Funding ESG</span></td>
+                  <td style="text-align: right;"><span class="impact-val">+US$ 6,0M</span></td>
+                  <td style="text-align: center;"><span class="kpi-status-badge badge-prog">Estruturação</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin-top: var(--space-md); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+            <span style="font-size: 0.8rem; color: var(--on-surface-variant);">
+              *Total com 100% de execução: <strong>US$ 20,5M</strong>. Ponderação no Cenário Base (85% de eficácia): <strong>US$ 17,4M</strong>.
+            </span>
+            <div class="control-group">
+              <button class="control-btn" onclick="toggleAllInitiatives(true)">Marcar Todas</button>
+              <button class="control-btn" onclick="toggleAllInitiatives(false)">Desmarcar Todas</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           SEÇÃO 2: POLÍTICA DE HEDGE CAMBIAL
+           ========================================== -->
+      <section class="section-panel" id="sec-hedge">
+        <header class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-number">2</span>
+            <div>
+              <h2 class="section-title">Política de Hedge Cambial (Cobertura de 70%)</h2>
+              <p class="section-subtitle">Estratégia híbrida: 40% Hedge Natural + 30% NDFs Financeiros, sem comprometer liquidez imediata</p>
+            </div>
+          </div>
+          <div class="control-group">
+            <button class="control-btn" onclick="setHedgeView('comparison', this)" id="hedge-btn-comp">Comparativo</button>
+            <button class="control-btn active" onclick="setHedgeView('simulator', this)" id="hedge-btn-sim">Simulador de Choque</button>
+          </div>
+        </header>
+
+        <div class="section-body">
+          <div class="hedge-grid">
+            <!-- Left: Structural Breakdown -->
+            <div class="hedge-structure-box">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <h3 style="font-size: 1.05rem; font-weight: 700;">Composição da Exposição Líquida Regional</h3>
+                <span class="detail-pill" style="background: var(--primary-container); color: var(--on-primary-container);">HÍBRIDO 70%</span>
+              </div>
+
+              <!-- Currency Mismatch Pill Alert -->
+              <div style="background: var(--surface-container-low); border: 1px solid var(--outline-variant); padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.8rem;">
+                <div>Receitas faturadas em USD: <strong style="color: var(--on-surface);">70%</strong></div>
+                <div>Custos em Moedas Locais (BRL, MXN, CLP, COP): <strong style="color: var(--on-surface);">65%</strong></div>
+              </div>
+
+              <!-- Visual Multi-segment Bar -->
+              <div class="hedge-bars-container">
+                <div class="bar-segment-row">
+                  <div class="bar-label-group">
+                    <span>Estratégia Recomendada: <strong>70% Cobertura Total</strong></span>
+                    <span style="font-family: var(--font-label); font-weight: 600;">40% Natural + 30% NDFs</span>
+                  </div>
+                  <div class="bar-visual-track" style="height: 22px;">
+                    <div class="bar-visual-fill fill-natural" style="width: 40%;" title="40% Hedge Natural (Zero Custo)"></div>
+                    <div class="bar-visual-fill fill-ndf" style="width: 30%;" title="30% NDFs sem entrega física"></div>
+                    <div class="bar-visual-fill fill-residual" style="width: 30%;" title="30% Risco Residual Tolerado"></div>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-family: var(--font-label); color: var(--on-surface-variant); margin-top: 2px;">
+                    <span style="color: #005d5d;">■ 40% Natural (Zero Caixa)</span>
+                    <span style="color: var(--primary);">■ 30% NDFs (Lastro Limites)</span>
+                    <span style="color: #666;">■ 30% Residual</span>
+                  </div>
+                </div>
+
+                <div class="bar-segment-row">
+                  <div class="bar-label-group">
+                    <span style="color: var(--on-surface-variant);">Situação Anterior (Insegura): <strong>40% Cobertura</strong></span>
+                    <span style="font-family: var(--font-label); color: var(--error);">60% Exposto a Risco</span>
+                  </div>
+                  <div class="bar-visual-track" style="height: 12px;">
+                    <div class="bar-visual-fill fill-natural" style="width: 40%;"></div>
+                    <div class="bar-visual-fill fill-residual" style="width: 60%; background: #e0e0e0;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hedge Components Explanation Cards -->
+              <div class="hedge-cards-row">
+                <div class="hedge-type-card natural">
+                  <div class="hedge-type-header" style="color: #005d5d;">
+                    <i data-lucide="leaf" style="width: 14px; height: 14px;"></i>
+                    <span>40% Hedge Natural</span>
+                  </div>
+                  <p style="font-size: 0.8rem; color: var(--on-surface-variant);">
+                    Alinhamento operacional: repasse indexado ao dólar em contratos locais e sourcing regional de suprimentos em moeda correspondente.
+                  </p>
+                  <span style="font-size: 0.75rem; font-family: var(--font-label); color: var(--tertiary); font-weight: 600;">✓ Consumo de Caixa: Zero</span>
+                </div>
+
+                <div class="hedge-type-card ndf">
+                  <div class="hedge-type-header" style="color: var(--primary);">
+                    <i data-lucide="lock" style="width: 14px; height: 14px;"></i>
+                    <span>30% NDFs Financeiros</span>
+                  </div>
+                  <p style="font-size: 0.8rem; color: var(--on-surface-variant);">
+                    Contratos <em>Non-Deliverable Forwards</em> sem liquidação física. Lastreados em recebíveis em dólar e limites de crédito em NY.
+                  </p>
+                  <span style="font-size: 0.75rem; font-family: var(--font-label); color: var(--primary); font-weight: 600;">✓ Sem Margem em Dinheiro</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Interactive FX Shock Simulator -->
+            <div class="hedge-simulator-card">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <h3 style="font-size: 1.05rem; font-weight: 700;">Simulador de Sensibilidade Cambial</h3>
+                <span class="detail-pill">TESTE DE ESTRESSE</span>
+              </div>
+
+              <div class="sim-slider-box">
+                <div class="sim-slider-header">
+                  <span>Desvalorização das Moedas Locais vs USD</span>
+                  <strong id="fx-shock-display">+10.0%</strong>
+                </div>
+                <input type="range" class="custom-range" id="fx-shock-slider" min="-20" max="40" step="5" value="10" oninput="updateHedgeSimulation(this.value)" aria-label="Ajustar desvalorização cambial">
+                <div style="display: flex; justify-content: space-between; font-family: var(--font-label); font-size: 0.7rem; color: var(--on-surface-variant);">
+                  <span>-20% (Apreciação)</span>
+                  <span>0% (Neutro)</span>
+                  <span>+40% (Crise Severa)</span>
+                </div>
+              </div>
+
+              <!-- Comparative Result Table -->
+              <table class="sim-outcomes-table" aria-label="Resultado da simulação cambial">
+                <thead>
+                  <tr>
+                    <th>Estratégia de Cobertura</th>
+                    <th>Imobilização Caixa</th>
+                    <th>Volatilidade Margem</th>
+                    <th style="text-align: right;">Impacto no Resultado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <strong>Opção A: Manter 40%</strong><br>
+                      <span style="font-size: 0.72rem; color: var(--on-surface-variant);">Cobertura Passiva</span>
+                    </td>
+                    <td><span style="color: var(--tertiary); font-weight: 600;">US$ 0,0M</span></td>
+                    <td><span style="color: var(--error); font-weight: 600;">Alta (±18%)</span></td>
+                    <td style="text-align: right; font-family: var(--font-label); font-weight: 600;" id="hedge-res-op-a" style="color: var(--error);">-US$ 4,2M</td>
+                  </tr>
+
+                  <tr class="highlight">
+                    <td>
+                      <strong style="color: var(--primary);">Opção Proposta: 70% Híbrido</strong><br>
+                      <span style="font-size: 0.72rem; color: var(--primary);">40% Natural + 30% NDF</span>
+                    </td>
+                    <td><span style="color: var(--tertiary); font-weight: 600;">US$ 0,0M</span></td>
+                    <td><span style="color: var(--tertiary); font-weight: 600;">Baixa (±4%)</span></td>
+                    <td style="text-align: right; font-family: var(--font-label); font-weight: 700; color: var(--primary);" id="hedge-res-prop">-US$ 0,8M</td>
+                  </tr>
+
+                  <tr>
+                    <td>
+                      <strong>Opção B: 80% Tradicional</strong><br>
+                      <span style="font-size: 0.72rem; color: var(--on-surface-variant);">Derivativos Bancários</span>
+                    </td>
+                    <td><span style="color: var(--error); font-weight: 600;">-US$ 5,5M (Garantias)</span></td>
+                    <td><span style="color: var(--tertiary); font-weight: 600;">Mínima (±2%)</span></td>
+                    <td style="text-align: right; font-family: var(--font-label); font-weight: 600;" id="hedge-res-op-b" style="color: var(--warning);">-US$ 0,3M*</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div style="font-size: 0.75rem; color: var(--on-surface-variant); line-height: 1.4; border-top: 1px solid var(--outline-variant); padding-top: 6px;">
+                *A Opção B (80%) congela de US$ 4M a US$ 6M em margens de garantia bancária, inviabilizando o caixa imediato. A estratégia híbrida de 70% oferece <strong>92% de eficácia protetiva</strong> com <strong>zero drenagem de liquidez</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           SEÇÃO 3: KPIS FINANCEIROS DE TESOURARIA
+           ========================================== -->
+      <section class="section-panel" id="sec-kpis">
+        <header class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-number">3</span>
+            <div>
+              <h2 class="section-title">Indicadores-Chave de Desempenho (KPIs)</h2>
+              <p class="section-subtitle">Painel de conformidade com as metas corporativas da matriz em Nova York</p>
+            </div>
+          </div>
+          <div class="control-group">
+            <button class="control-btn active" onclick="setKpiMode('current', this)" id="kpi-btn-curr">Diagnóstico Atual</button>
+            <button class="control-btn" onclick="setKpiMode('projected', this)" id="kpi-btn-proj">Metas Pós-Plano</button>
+          </div>
+        </header>
+
+        <div class="section-body">
+          <div class="kpi-grid">
+
+            <!-- KPI 1: Caixa Mínimo -->
+            <div class="kpi-card" onclick="highlightKpi(1)">
+              <div class="kpi-top">
+                <span class="kpi-cat">Liquidez</span>
+                <span class="kpi-status-badge badge-crit" id="kpi-badge-1">Crítico (-US$ 7M)</span>
+              </div>
+              <h3 class="kpi-title">Posição de Caixa Consolidada</h3>
+              <div class="kpi-numbers-row">
+                <div class="kpi-val-group">
+                  <span class="kpi-label-small">Atual</span>
+                  <span class="kpi-current-val" id="kpi-curr-1">US$ 18,0M</span>
+                </div>
+                <div class="kpi-val-group" style="text-align: right;">
+                  <span class="kpi-label-small">Meta Matriz</span>
+                  <span class="kpi-target-val">≥ US$ 25,0M</span>
+                </div>
+              </div>
+              <div class="kpi-meter">
+                <div class="kpi-meter-fill" id="kpi-bar-1" style="width: 72%; background-color: var(--error);"></div>
+              </div>
+              <p class="kpi-note" id="kpi-note-1">Déficit imediato de US$ 3M perante as contas de 45 dias (US$ 21M).</p>
+            </div>
+
+            <!-- KPI 2: DSO / DPO -->
+            <div class="kpi-card" onclick="highlightKpi(2)">
+              <div class="kpi-top">
+                <span class="kpi-cat">Capital de Giro</span>
+                <span class="kpi-status-badge badge-crit" id="kpi-badge-2">Descasamento 14d</span>
+              </div>
+              <h3 class="kpi-title">Ciclo Comercial (DSO / DPO)</h3>
+              <div class="kpi-numbers-row">
+                <div class="kpi-val-group">
+                  <span class="kpi-label-small">Atual (Rec / Pag)</span>
+                  <span class="kpi-current-val" id="kpi-curr-2">62d / 48d</span>
+                </div>
+                <div class="kpi-val-group" style="text-align: right;">
+                  <span class="kpi-label-small">Meta Equilibrada</span>
+                  <span class="kpi-target-val">55d / 55d</span>
+                </div>
+              </div>
+              <div class="kpi-meter">
+                <div class="kpi-meter-fill" id="kpi-bar-2" style="width: 60%; background-color: var(--error);"></div>
+              </div>
+              <p class="kpi-note" id="kpi-note-2">Prazo de recebimento supera o de pagamento em 14 dias, drenando o caixa operacional.</p>
+            </div>
+
+            <!-- KPI 3: WACC Regional -->
+            <div class="kpi-card" onclick="highlightKpi(3)">
+              <div class="kpi-top">
+                <span class="kpi-cat">Custo de Capital</span>
+                <span class="kpi-status-badge badge-crit" id="kpi-badge-3">Elevado (+600 bps)</span>
+              </div>
+              <h3 class="kpi-title">Custo Médio Ponderado (WACC)</h3>
+              <div class="kpi-numbers-row">
+                <div class="kpi-val-group">
+                  <span class="kpi-label-small">Atual</span>
+                  <span class="kpi-current-val" id="kpi-curr-3">18,0% a.a.</span>
+                </div>
+                <div class="kpi-val-group" style="text-align: right;">
+                  <span class="kpi-label-small">Meta Regional</span>
+                  <span class="kpi-target-val">≤ 12,0% a.a.</span>
+                </div>
+              </div>
+              <div class="kpi-meter">
+                <div class="kpi-meter-fill" id="kpi-bar-3" style="width: 50%; background-color: var(--error);"></div>
+              </div>
+              <p class="kpi-note" id="kpi-note-3">Dívidas bancárias locais caras exigem migração urgente para funding corporativo e ESG.</p>
+            </div>
+
+            <!-- KPI 4: Forecast Accuracy -->
+            <div class="kpi-card" onclick="highlightKpi(4)">
+              <div class="kpi-top">
+                <span class="kpi-cat">Eficiência de Caixa</span>
+                <span class="kpi-status-badge badge-prog" id="kpi-badge-4">Atenção (88%)</span>
+              </div>
+              <h3 class="kpi-title">Precisão do Forecast de Caixa</h3>
+              <div class="kpi-numbers-row">
+                <div class="kpi-val-group">
+                  <span class="kpi-label-small">Atual</span>
+                  <span class="kpi-current-val" id="kpi-curr-4">88,0%</span>
+                </div>
+                <div class="kpi-val-group" style="text-align: right;">
+                  <span class="kpi-label-small">Meta de Previsão</span>
+                  <span class="kpi-target-val">≥ 95,0%</span>
+                </div>
+              </div>
+              <div class="kpi-meter">
+                <div class="kpi-meter-fill" id="kpi-bar-4" style="width: 88%; background-color: var(--warning);"></div>
+              </div>
+              <p class="kpi-note" id="kpi-note-4">Desvios de 12% nas projeções geram custos com juros de cheque especial e multas.</p>
+            </div>
+
+            <!-- KPI 5: Transparência & Governança -->
+            <div class="kpi-card" onclick="highlightKpi(5)">
+              <div class="kpi-top">
+                <span class="kpi-cat">Governança & Rating</span>
+                <span class="kpi-status-badge badge-prog" id="kpi-badge-5">Rating B-</span>
+              </div>
+              <h3 class="kpi-title">Índice de Transparência</h3>
+              <div class="kpi-numbers-row">
+                <div class="kpi-val-group">
+                  <span class="kpi-label-small">Atual (0-10)</span>
+                  <span class="kpi-current-val" id="kpi-curr-5">7,2 / 10</span>
+                </div>
+                <div class="kpi-val-group" style="text-align: right;">
+                  <span class="kpi-label-small">Meta (Rating A-)</span>
+                  <span class="kpi-target-val">≥ 9,0 / 10</span>
+                </div>
+              </div>
+              <div class="kpi-meter">
+                <div class="kpi-meter-fill" id="kpi-bar-5" style="width: 72%; background-color: var(--warning);"></div>
+              </div>
+              <p class="kpi-note" id="kpi-note-5">Auditorias em 4 países e bancos exigem dashboard digital auditável para liberar crédito.</p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           SEÇÃO 4: ANÁLISE DE CENÁRIOS DE CAIXA
+           ========================================== -->
+      <section class="section-panel" id="sec-cenarios">
+        <header class="section-header">
+          <div class="section-title-wrap">
+            <span class="section-number">4</span>
+            <div>
+              <h2 class="section-title">Análise de Cenários de Caixa (90 Dias)</h2>
+              <p class="section-subtitle">Simulações de sobrevivência e solvência aos 90 dias: Pessimista, Base e Otimista</p>
+            </div>
+          </div>
+          <div class="control-group">
+            <button class="control-btn" onclick="toggleScenarioNetCash(false)" id="btn-cash-gross">Caixa Bruto Final</button>
+            <button class="control-btn active" onclick="toggleScenarioNetCash(true)" id="btn-cash-net">Líquido (-US$ 21M)</button>
+          </div>
+        </header>
+
+        <div class="section-body">
+          <div class="scenario-container">
+
+            <!-- 3 Scenario Cards -->
+            <div class="scenario-cards-row">
+
+              <!-- Pessimista -->
+              <div class="scenario-card" id="card-scen-pessimista" onclick="selectScenario('pessimista')">
+                <div class="scenario-header-row">
+                  <span class="scenario-badge badge-pes">Pessimista</span>
+                  <span class="detail-pill">50% Sucesso</span>
+                </div>
+                <div>
+                  <span class="scenario-cash-num" id="scen-val-pes">US$ 23,75M</span>
+                  <div class="scenario-diff-tag diff-neg" id="scen-diff-pes">
+                    -US$ 1,25M frente à meta (US$ 25M)
+                  </div>
+                </div>
+                <ul class="scenario-breakdown-list">
+                  <li><span>Iniciativas de Caixa:</span> <strong>+US$ 10,25M</strong></li>
+                  <li><span>Resultado Operacional:</span> <strong style="color: var(--error);">-US$ 4,50M</strong></li>
+                  <li><span>Caixa Líquido (-US$ 21M):</span> <strong style="color: var(--warning);">US$ 2,75M</strong></li>
+                  <li><span>WACC Regional Estimado:</span> <strong>14,5% a.a.</strong></li>
+                  <li><span>Forecast Accuracy:</span> <strong>90,0%</strong></li>
+                </ul>
+              </div>
+
+              <!-- Base (Oficial) -->
+              <div class="scenario-card active" id="card-scen-base" onclick="selectScenario('base')">
+                <div class="scenario-header-row">
+                  <span class="scenario-badge badge-base">Cenário Base (Oficial)</span>
+                  <span class="detail-pill" style="background: var(--primary); color: #fff;">85% Sucesso</span>
+                </div>
+                <div>
+                  <span class="scenario-cash-num" id="scen-val-base">US$ 32,90M</span>
+                  <div class="scenario-diff-tag diff-pos" id="scen-diff-base">
+                    +US$ 7,90M acima da meta (US$ 25M)
+                  </div>
+                </div>
+                <ul class="scenario-breakdown-list">
+                  <li><span>Iniciativas de Caixa:</span> <strong>+US$ 17,40M</strong></li>
+                  <li><span>Resultado Operacional:</span> <strong style="color: var(--error);">-US$ 2,50M</strong></li>
+                  <li><span>Caixa Líquido (-US$ 21M):</span> <strong style="color: var(--tertiary);">US$ 11,90M</strong></li>
+                  <li><span>WACC Regional Estimado:</span> <strong style="color: var(--primary);">12,0% a.a.</strong></li>
+                  <li><span>Forecast Accuracy:</span> <strong>95,0%</strong></li>
+                </ul>
+              </div>
+
+              <!-- Otimista -->
+              <div class="scenario-card" id="card-scen-otimista" onclick="selectScenario('otimista')">
+                <div class="scenario-header-row">
+                  <span class="scenario-badge badge-oti">Otimista</span>
+                  <span class="detail-pill">100% Sucesso</span>
+                </div>
+                <div>
+                  <span class="scenario-cash-num" id="scen-val-oti">US$ 37,50M</span>
+                  <div class="scenario-diff-tag diff-pos" id="scen-diff-oti">
+                    +US$ 12,50M acima da meta (US$ 25M)
+                  </div>
+                </div>
+                <ul class="scenario-breakdown-list">
+                  <li><span>Iniciativas de Caixa:</span> <strong>+US$ 20,50M</strong></li>
+                  <li><span>Resultado Operacional:</span> <strong style="color: var(--error);">-US$ 1,00M</strong></li>
+                  <li><span>Caixa Líquido (-US$ 21M):</span> <strong style="color: var(--tertiary);">US$ 16,50M</strong></li>
+                  <li><span>WACC Regional Estimado:</span> <strong>10,0% a.a.</strong></li>
+                  <li><span>Forecast Accuracy:</span> <strong>98,0%</strong></li>
+                </ul>
+              </div>
+
+            </div>
+
+            <!-- Visual Charts & Waterfall -->
+            <div class="scenario-viz-grid">
+              
+              <!-- Chart.js Comparison -->
+              <div class="chart-panel">
+                <div class="chart-header">
+                  <div>
+                    <h3 style="font-size: 0.95rem; font-weight: 700;">Trajetória Comparativa de Caixa (90 Dias)</h3>
+                    <span style="font-size: 0.75rem; color: var(--on-surface-variant);">Em US$ milhões com linha de corte da meta obrigatória (US$ 25M)</span>
+                  </div>
+                  <span class="detail-pill" id="chart-view-mode-tag">Modo: Caixa Líquido</span>
+                </div>
+                <div class="chart-canvas-container">
+                  <canvas id="scenarioChart" aria-label="Gráfico de comparação dos cenários aos 90 dias"></canvas>
+                </div>
+              </div>
+
+              <!-- Waterfall Step Details for Active Scenario -->
+              <div class="waterfall-panel">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
+                  <h3 style="font-size: 0.95rem; font-weight: 700;" id="waterfall-title">Ponte de Caixa · Cenário Base</h3>
+                  <span class="detail-pill" id="waterfall-rate-pill">Eficácia: 85%</span>
+                </div>
+
+                <div class="waterfall-step">
+                  <span>1. Caixa Inicial (D0)</span>
+                  <strong>+US$ 18,00M</strong>
+                </div>
+
+                <div class="waterfall-step" style="border-left: 3px solid var(--tertiary);">
+                  <span>2. Iniciativas de Liquidez</span>
+                  <strong style="color: var(--tertiary);" id="wf-initiatives">+US$ 17,40M</strong>
+                </div>
+
+                <div class="waterfall-step" style="border-left: 3px solid var(--error);">
+                  <span>3. Desgaste Operacional (90d)</span>
+                  <strong style="color: var(--error);" id="wf-opex">-US$ 2,50M</strong>
+                </div>
+
+                <div class="waterfall-step" style="background: #eef2f7; font-weight: 600;">
+                  <span>4. Posição Bruta aos 90 Dias</span>
+                  <strong id="wf-gross-cash">US$ 32,90M</strong>
+                </div>
+
+                <div class="waterfall-step" style="border-left: 3px solid var(--outline);" id="wf-row-obligations">
+                  <span>5. Obrigações Amortizadas (45d)</span>
+                  <strong style="color: var(--error);">-US$ 21,00M</strong>
+                </div>
+
+                <div class="waterfall-step result">
+                  <span id="wf-result-label">Caixa Líquido Remanescente</span>
+                  <strong id="wf-net-cash">US$ 11,90M</strong>
+                </div>
+
+                <div style="font-size: 0.72rem; color: var(--on-surface-variant); margin-top: 6px; line-height: 1.3;">
+                  <em>Nota de Governança:</em> A matriz exige Caixa Mínimo de US$ 25M. No Cenário Base, a operação atinge US$ 32,9M de caixa bruto, gerando margem de segurança de US$ 7,9M para sustentar o pagamento integral dos US$ 21M sem inadimplência.
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Executive Footer -->
+    <footer class="executive-footer">
+      <div class="footer-inner">
+        <div>
+          <strong>IMAGIX Company · Tesouraria Regional América Latina (São Paulo Hub)</strong>
+          <div>Brasil, México, Chile e Colômbia · Sistema Integrado de Gestão de Liquidez e Governança</div>
+        </div>
+        <div style="font-family: var(--font-label); font-size: 0.75rem;">
+          Fonte de Dados: Case IBTC / Ânima Educação · Modelo Fleuriet & Pecking Order Theory
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       IMAGIX CORPORATE TREASURY DASHBOARD - DEFENSIVE JAVASCRIPT
+       ========================================================================== */
+
+    // Global State
+    let appState = {
+      activeNav: 'sec-liquidez',
+      initiatives: {
+        1: true, // Antecipação & Pooling ($5.0M)
+        2: true, // Capital de Giro ($4.5M)
+        3: true, // Dashboard IA ($1.5M)
+        4: true, // Alongamento Passivo ($3.5M)
+        5: true  // Funding ESG ($6.0M)
+      },
+      fxShock: 10, // +10% de desvalorização
+      kpiMode: 'current', // 'current' or 'projected'
+      activeScenario: 'base', // 'pessimista', 'base', 'otimista'
+      showNetCash: true // false for gross cash, true for net after $21M
+    };
+
+    // Scenario Reference Data
+    const scenarioData = {
+      pessimista: {
+        title: 'Cenário Pessimista',
+        successRate: 0.50,
+        initiativesImpact: 10.25,
+        opexDrag: -4.50,
+        grossCash: 23.75,
+        netCash: 2.75,
+        wacc: '14,5%',
+        forecast: '90,0%',
+        diffMeta: -1.25
+      },
+      base: {
+        title: 'Cenário Base (Oficial)',
+        successRate: 0.85,
+        initiativesImpact: 17.40,
+        opexDrag: -2.50,
+        grossCash: 32.90,
+        netCash: 11.90,
+        wacc: '12,0%',
+        forecast: '95,0%',
+        diffMeta: 7.90
+      },
+      otimista: {
+        title: 'Cenário Otimista',
+        successRate: 1.00,
+        initiativesImpact: 20.50,
+        opexDrag: -1.00,
+        grossCash: 37.50,
+        netCash: 16.50,
+        wacc: '10,0%',
+        forecast: '98,0%',
+        diffMeta: 12.50
+      }
+    };
+
+    // Initiative Metadata
+    const initiativeValues = {
+      1: 5.0,
+      2: 4.5,
+      3: 1.5,
+      4: 3.5,
+      5: 6.0
+    };
+
+    // Chart.js instance holder
+    let scenarioChartInstance = null;
+
+    // Initialization
+    document.addEventListener('DOMContentLoaded', async function() {
+      // 1. Initialize Lucide Icons
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      // 2. State Persistence load
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const savedState = await window.notebookAppApi.getAppState();
+          if (savedState && typeof savedState === 'object') {
+            appState = Object.assign({}, appState, savedState);
+          }
+        } catch (err) {
+          console.warn('Erro ao carregar appState persistido:', err);
+        }
+      }
+
+      // 3. Render Views
+      updateLiquidityMetrics();
+      updateHedgeSimulation(appState.fxShock);
+      initScenarioChart();
+      updateWaterfallView();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+
+    // Helper to persist state defensively
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          console.warn('Erro ao salvar estado:', err);
+        }
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       SECTION NAVIGATION
+       -------------------------------------------------------------------------- */
+    function scrollToSection(sectionId) {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      // Update Nav Buttons
+      const navButtons = document.querySelectorAll('.nav-btn');
+      navButtons.forEach(btn => btn.classList.remove('active'));
+
+      if (sectionId === 'sec-liquidez') document.getElementById('nav-btn-liquidez')?.classList.add('active');
+      if (sectionId === 'sec-hedge') document.getElementById('nav-btn-hedge')?.classList.add('active');
+      if (sectionId === 'sec-kpis') document.getElementById('nav-btn-kpis')?.classList.add('active');
+      if (sectionId === 'sec-cenarios') document.getElementById('nav-btn-cenarios')?.classList.add('active');
+
+      appState.activeNav = sectionId;
+      persistState();
+    }
+
+    /* --------------------------------------------------------------------------
+       SECTION 1: PLANO DE LIQUIDEZ LOGIC
+       -------------------------------------------------------------------------- */
+    function toggleInitiative(id, isChecked) {
+      appState.initiatives[id] = !!isChecked;
+
+      // Update row visual styling
+      const row = document.querySelector(`tr[data-id="${id}"]`);
+      if (row) {
+        if (isChecked) {
+          row.classList.remove('inactive');
+        } else {
+          row.classList.add('inactive');
+        }
+      }
+
+      updateLiquidityMetrics();
+      persistState();
+    }
+
+    function toggleAllInitiatives(state) {
+      for (let i = 1; i <= 5; i++) {
+        appState.initiatives[i] = state;
+        const row = document.querySelector(`tr[data-id="${i}"]`);
+        const chk = row?.querySelector('.row-checkbox');
+        if (chk) chk.checked = state;
+        if (row) {
+          if (state) row.classList.remove('inactive');
+          else row.classList.add('inactive');
+        }
+      }
+      updateLiquidityMetrics();
+      persistState();
+    }
+
+    function filterInitiatives(tier, btn) {
+      const rows = document.querySelectorAll('#initiatives-table-body tr');
+      rows.forEach(r => {
+        const rowTier = r.getAttribute('data-tier');
+        if (tier === 'all' || rowTier === tier) {
+          r.style.display = '';
+        } else {
+          r.style.display = 'none';
+        }
+      });
+
+      // Update button visual
+      const parent = btn.parentElement;
+      if (parent) {
+        parent.querySelectorAll('.control-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+
+    function updateLiquidityMetrics() {
+      let sum = 0;
+      for (let i = 1; i <= 5; i++) {
+        if (appState.initiatives[i]) {
+          sum += initiativeValues[i];
+        }
+      }
+
+      const totalImpactEl = document.getElementById('liq-total-impact');
+      const progressBar = document.getElementById('liq-progress-bar');
+      const coverageDeficitEl = document.getElementById('liq-coverage-deficit');
+      const projectedCashEl = document.getElementById('liq-projected-cash');
+
+      if (totalImpactEl) totalImpactEl.textContent = `US$ ${sum.toFixed(1).replace('.', ',')}M`;
+      
+      const pct = Math.min(100, Math.round((sum / 20.5) * 100));
+      if (progressBar) progressBar.style.width = `${pct}%`;
+
+      // Deficit coverage calculation (deficit is US$ 3.0M)
+      if (coverageDeficitEl) {
+        if (sum >= 3.0) {
+          const coveragePct = Math.round((sum / 3.0) * 100);
+          coverageDeficitEl.textContent = `Superado (${coveragePct}%)`;
+          coverageDeficitEl.style.color = 'var(--tertiary)';
+        } else {
+          coverageDeficitEl.textContent = `Abaixo (US$ ${(3.0 - sum).toFixed(1)}M faltantes)`;
+          coverageDeficitEl.style.color = 'var(--error)';
+        }
+      }
+
+      // Projected cash in Base scenario: Starting $18M + (sum * 0.85) - $2.5M opex
+      const projCash = 18.0 + (sum * 0.85) - 2.5;
+      if (projectedCashEl) {
+        projectedCashEl.textContent = `US$ ${projCash.toFixed(1).replace('.', ',')}M`;
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       SECTION 2: POLÍTICA DE HEDGE LOGIC & SIMULATOR
+       -------------------------------------------------------------------------- */
+    function setHedgeView(view, btn) {
+      const parent = btn.parentElement;
+      if (parent) {
+        parent.querySelectorAll('.control-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+
+    function updateHedgeSimulation(sliderVal) {
+      const val = parseFloat(sliderVal);
+      appState.fxShock = val;
+
+      const displayEl = document.getElementById('fx-shock-display');
+      if (displayEl) {
+        const sign = val > 0 ? '+' : '';
+        displayEl.textContent = `${sign}${val.toFixed(1)}%`;
+      }
+
+      // Calculations:
+      // Base Net currency mismatch: 65% local expenses vs 70% USD revenue on US$ 1.0B revenue
+      // Monthly unhedged regional variance factor:
+      // Opção A: 40% hedged, 60% exposed to shock
+      // Proposed 70%: 70% hedged (40% natural + 30% NDF), only 30% exposed
+      // Opção B: 80% hedged, but immobilizes US$ 5.5M cash in margins
+      
+      const exposedOpA = 0.60;
+      const exposedProp = 0.30;
+      const exposedOpB = 0.20;
+
+      // Operational Drag in US$ Millions based on shock
+      const shockImpactA = -(val * 0.42 * exposedOpA).toFixed(1);
+      const shockImpactProp = -(val * 0.42 * exposedProp * 0.65).toFixed(1); // Natural hedge absorbs dampening
+      const shockImpactB = -(val * 0.42 * exposedOpB * 0.5).toFixed(1);
+
+      const opAEl = document.getElementById('hedge-res-op-a');
+      const propEl = document.getElementById('hedge-res-prop');
+      const opBEl = document.getElementById('hedge-res-op-b');
+
+      if (opAEl) {
+        opAEl.textContent = `${shockImpactA >= 0 ? '+' : ''}US$ ${Math.abs(shockImpactA).toFixed(1).replace('.', ',')}M`;
+        opAEl.style.color = shockImpactA < -2 ? 'var(--error)' : 'var(--on-surface)';
+      }
+
+      if (propEl) {
+        propEl.textContent = `${shockImpactProp >= 0 ? '+' : ''}US$ ${Math.abs(shockImpactProp).toFixed(1).replace('.', ',')}M`;
+        propEl.style.color = 'var(--primary)';
+      }
+
+      if (opBEl) {
+        opBEl.textContent = `${shockImpactB >= 0 ? '+' : ''}US$ ${Math.abs(shockImpactB).toFixed(1).replace('.', ',')}M`;
+      }
+
+      persistState();
+    }
+
+    /* --------------------------------------------------------------------------
+       SECTION 3: KPIS FINANCEIROS TOGGLE
+       -------------------------------------------------------------------------- */
+    function setKpiMode(mode, btn) {
+      appState.kpiMode = mode;
+      
+      const parent = btn.parentElement;
+      if (parent) {
+        parent.querySelectorAll('.control-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+
+      const isProj = (mode === 'projected');
+
+      // Update KPI 1: Caixa
+      const kpiCurr1 = document.getElementById('kpi-curr-1');
+      const kpiBadge1 = document.getElementById('kpi-badge-1');
+      const kpiBar1 = document.getElementById('kpi-bar-1');
+      const kpiNote1 = document.getElementById('kpi-note-1');
+
+      if (kpiCurr1 && kpiBadge1 && kpiBar1 && kpiNote1) {
+        if (isProj) {
+          kpiCurr1.textContent = 'US$ 32,9M';
+          kpiCurr1.style.color = 'var(--tertiary)';
+          kpiBadge1.textContent = 'Meta Superada (+US$ 7,9M)';
+          kpiBadge1.className = 'kpi-status-badge badge-ok';
+          kpiBar1.style.width = '100%';
+          kpiBar1.style.backgroundColor = 'var(--tertiary)';
+          kpiNote1.textContent = 'Caixa robusto após execução do plano de 90 dias, superando os US$ 25M exigidos por NY.';
+        } else {
+          kpiCurr1.textContent = 'US$ 18,0M';
+          kpiCurr1.style.color = 'var(--on-surface)';
+          kpiBadge1.textContent = 'Crítico (-US$ 7M)';
+          kpiBadge1.className = 'kpi-status-badge badge-crit';
+          kpiBar1.style.width = '72%';
+          kpiBar1.style.backgroundColor = 'var(--error)';
+          kpiNote1.textContent = 'Déficit imediato de US$ 3M perante as contas de 45 dias (US$ 21M).';
+        }
+      }
+
+      // Update KPI 2: DSO / DPO
+      const kpiCurr2 = document.getElementById('kpi-curr-2');
+      const kpiBadge2 = document.getElementById('kpi-badge-2');
+      const kpiBar2 = document.getElementById('kpi-bar-2');
+      const kpiNote2 = document.getElementById('kpi-note-2');
+
+      if (kpiCurr2 && kpiBadge2 && kpiBar2 && kpiNote2) {
+        if (isProj) {
+          kpiCurr2.textContent = '55d / 55d';
+          kpiCurr2.style.color = 'var(--tertiary)';
+          kpiBadge2.textContent = 'Equilibrado (Zero Gap)';
+          kpiBadge2.className = 'kpi-status-badge badge-ok';
+          kpiBar2.style.width = '100%';
+          kpiBar2.style.backgroundColor = 'var(--tertiary)';
+          kpiNote2.textContent = 'Descasamento temporal zerado. Ciclo de recebimento alinhado ao de pagamento.';
+        } else {
+          kpiCurr2.textContent = '62d / 48d';
+          kpiCurr2.style.color = 'var(--on-surface)';
+          kpiBadge2.textContent = 'Descasamento 14d';
+          kpiBadge2.className = 'kpi-status-badge badge-crit';
+          kpiBar2.style.width = '60%';
+          kpiBar2.style.backgroundColor = 'var(--error)';
+          kpiNote2.textContent = 'Prazo de recebimento supera o de pagamento em 14 dias, drenando o caixa operacional.';
+        }
+      }
+
+      // Update KPI 3: WACC
+      const kpiCurr3 = document.getElementById('kpi-curr-3');
+      const kpiBadge3 = document.getElementById('kpi-badge-3');
+      const kpiBar3 = document.getElementById('kpi-bar-3');
+      const kpiNote3 = document.getElementById('kpi-note-3');
+
+      if (kpiCurr3 && kpiBadge3 && kpiBar3 && kpiNote3) {
+        if (isProj) {
+          kpiCurr3.textContent = '12,0% a.a.';
+          kpiCurr3.style.color = 'var(--tertiary)';
+          kpiBadge3.textContent = 'Meta Atingida';
+          kpiBadge3.className = 'kpi-status-badge badge-ok';
+          kpiBar3.style.width = '100%';
+          kpiBar3.style.backgroundColor = 'var(--tertiary)';
+          kpiNote3.textContent = 'Redução de 600 bps com substituição de dívidas caras locais por funding corporativo e ESG.';
+        } else {
+          kpiCurr3.textContent = '18,0% a.a.';
+          kpiCurr3.style.color = 'var(--on-surface)';
+          kpiBadge3.textContent = 'Elevado (+600 bps)';
+          kpiBadge3.className = 'kpi-status-badge badge-crit';
+          kpiBar3.style.width = '50%';
+          kpiBar3.style.backgroundColor = 'var(--error)';
+          kpiNote3.textContent = 'Dívidas bancárias locais caras exigem migração urgente para funding corporativo e ESG.';
+        }
+      }
+
+      // Update KPI 4: Forecast Accuracy
+      const kpiCurr4 = document.getElementById('kpi-curr-4');
+      const kpiBadge4 = document.getElementById('kpi-badge-4');
+      const kpiBar4 = document.getElementById('kpi-bar-4');
+      const kpiNote4 = document.getElementById('kpi-note-4');
+
+      if (kpiCurr4 && kpiBadge4 && kpiBar4 && kpiNote4) {
+        if (isProj) {
+          kpiCurr4.textContent = '95,0%';
+          kpiCurr4.style.color = 'var(--tertiary)';
+          kpiBadge4.textContent = 'Meta Atingida';
+          kpiBadge4.className = 'kpi-status-badge badge-ok';
+          kpiBar4.style.width = '95%';
+          kpiBar4.style.backgroundColor = 'var(--tertiary)';
+          kpiNote4.textContent = 'Modelos preditivos integrados em tempo real eliminam surpresas nos 4 países.';
+        } else {
+          kpiCurr4.textContent = '88,0%';
+          kpiCurr4.style.color = 'var(--on-surface)';
+          kpiBadge4.textContent = 'Atenção (88%)';
+          kpiBadge4.className = 'kpi-status-badge badge-prog';
+          kpiBar4.style.width = '88%';
+          kpiBar4.style.backgroundColor = 'var(--warning)';
+          kpiNote4.textContent = 'Desvios de 12% nas projeções geram custos com juros de cheque especial e multas.';
+        }
+      }
+
+      // Update KPI 5: Transparência
+      const kpiCurr5 = document.getElementById('kpi-curr-5');
+      const kpiBadge5 = document.getElementById('kpi-badge-5');
+      const kpiBar5 = document.getElementById('kpi-bar-5');
+      const kpiNote5 = document.getElementById('kpi-note-5');
+
+      if (kpiCurr5 && kpiBadge5 && kpiBar5 && kpiNote5) {
+        if (isProj) {
+          kpiCurr5.textContent = '9,2 / 10';
+          kpiCurr5.style.color = 'var(--tertiary)';
+          kpiBadge5.textContent = 'Rating A-';
+          kpiBadge5.className = 'kpi-status-badge badge-ok';
+          kpiBar5.style.width = '92%';
+          kpiBar5.style.backgroundColor = 'var(--tertiary)';
+          kpiNote5.textContent = 'Relatórios trimestrais auditáveis e compliance atendem exigências de rating da matriz e bancos.';
+        } else {
+          kpiCurr5.textContent = '7,2 / 10';
+          kpiCurr5.style.color = 'var(--on-surface)';
+          kpiBadge5.textContent = 'Rating B-';
+          kpiBadge5.className = 'kpi-status-badge badge-prog';
+          kpiBar5.style.width = '72%';
+          kpiBar5.style.backgroundColor = 'var(--warning)';
+          kpiNote5.textContent = 'Auditorias em 4 países e bancos exigem dashboard digital auditável para liberar crédito.';
+        }
+      }
+
+      persistState();
+    }
+
+    function highlightKpi(index) {
+      // Gentle feedback
+      const card = document.querySelectorAll('.kpi-card')[index - 1];
+      if (card) {
+        card.style.outline = '2px solid var(--primary)';
+        setTimeout(() => {
+          card.style.outline = '';
+        }, 800);
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       SECTION 4: ANÁLISE DE CENÁRIOS LOGIC
+       -------------------------------------------------------------------------- */
+    function selectScenario(scenarioKey) {
+      appState.activeScenario = scenarioKey;
+
+      // Update scenario cards active state
+      const cards = document.querySelectorAll('.scenario-card');
+      cards.forEach(c => c.classList.remove('active'));
+      const activeCard = document.getElementById(`card-scen-${scenarioKey}`);
+      if (activeCard) activeCard.classList.add('active');
+
+      updateWaterfallView();
+      if (scenarioChartInstance) {
+        scenarioChartInstance.update();
+      }
+
+      persistState();
+    }
+
+    function toggleScenarioNetCash(isNet) {
+      appState.showNetCash = isNet;
+
+      const btnGross = document.getElementById('btn-cash-gross');
+      const btnNet = document.getElementById('btn-cash-net');
+      const tag = document.getElementById('chart-view-mode-tag');
+
+      if (isNet) {
+        btnNet?.classList.add('active');
+        btnGross?.classList.remove('active');
+        if (tag) tag.textContent = 'Modo: Caixa Líquido (-US$ 21M obrigações)';
+      } else {
+        btnGross?.classList.add('active');
+        btnNet?.classList.remove('active');
+        if (tag) tag.textContent = 'Modo: Caixa Bruto aos 90 dias';
+      }
+
+      // Update scenario card numbers display
+      const pesVal = document.getElementById('scen-val-pes');
+      const baseVal = document.getElementById('scen-val-base');
+      const otiVal = document.getElementById('scen-val-oti');
+
+      if (pesVal && baseVal && otiVal) {
+        if (isNet) {
+          pesVal.textContent = 'US$ 2,75M';
+          baseVal.textContent = 'US$ 11,90M';
+          otiVal.textContent = 'US$ 16,50M';
+        } else {
+          pesVal.textContent = 'US$ 23,75M';
+          baseVal.textContent = 'US$ 32,90M';
+          otiVal.textContent = 'US$ 37,50M';
+        }
+      }
+
+      updateWaterfallView();
+      if (scenarioChartInstance) {
+        updateChartData();
+      }
+
+      persistState();
+    }
+
+    function updateWaterfallView() {
+      const data = scenarioData[appState.activeScenario] || scenarioData.base;
+      const titleEl = document.getElementById('waterfall-title');
+      const ratePill = document.getElementById('waterfall-rate-pill');
+      const wfInit = document.getElementById('wf-initiatives');
+      const wfOpex = document.getElementById('wf-opex');
+      const wfGross = document.getElementById('wf-gross-cash');
+      const wfRowOblig = document.getElementById('wf-row-obligations');
+      const wfNet = document.getElementById('wf-net-cash');
+      const wfResultLabel = document.getElementById('wf-result-label');
+
+      if (titleEl) titleEl.textContent = `Ponte de Caixa · ${data.title}`;
+      if (ratePill) ratePill.textContent = `Eficácia: ${Math.round(data.successRate * 100)}%`;
+      if (wfInit) wfInit.textContent = `+US$ ${data.initiativesImpact.toFixed(2).replace('.', ',')}M`;
+      if (wfOpex) wfOpex.textContent = `-US$ ${Math.abs(data.opexDrag).toFixed(2).replace('.', ',')}M`;
+      if (wfGross) wfGross.textContent = `US$ ${data.grossCash.toFixed(2).replace('.', ',')}M`;
+
+      if (appState.showNetCash) {
+        if (wfRowOblig) wfRowOblig.style.display = 'flex';
+        if (wfResultLabel) wfResultLabel.textContent = 'Caixa Líquido Remanescente';
+        if (wfNet) wfNet.textContent = `US$ ${data.netCash.toFixed(2).replace('.', ',')}M`;
+      } else {
+        if (wfRowOblig) wfRowOblig.style.display = 'none';
+        if (wfResultLabel) wfResultLabel.textContent = 'Posição Final aos 90 Dias';
+        if (wfNet) wfNet.textContent = `US$ ${data.grossCash.toFixed(2).replace('.', ',')}M`;
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       CHART.JS CONFIGURATION & CREATION
+       -------------------------------------------------------------------------- */
+    function initScenarioChart() {
+      const canvas = document.getElementById('scenarioChart');
+      if (!canvas) return;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const labels = ['Pessimista (50%)', 'Cenário Base (85%)', 'Otimista (100%)'];
+      const values = appState.showNetCash ? [2.75, 11.90, 16.50] : [23.75, 32.90, 37.50];
+
+      scenarioChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: appState.showNetCash ? 'Caixa Líquido (US$ M)' : 'Caixa Bruto Final (US$ M)',
+              data: values,
+              backgroundColor: ['#da1e28', '#0f62fe', '#198038'],
+              borderColor: ['#a2191f', '#0043ce', '#0e6027'],
+              borderWidth: 1,
+              borderRadius: 2,
+              barThickness: 44
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: {
+            duration: 400
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return ` Caixa: US$ ${context.parsed.y.toFixed(2).replace('.', ',')}M`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: '#e0e0e0',
+                drawBorder: false
+              },
+              ticks: {
+                font: {
+                  family: "'IBM Plex Mono', monospace",
+                  size: 11
+                },
+                callback: function(value) {
+                  return 'US$ ' + value + 'M';
+                }
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              },
+              ticks: {
+                font: {
+                  family: "'IBM Plex Sans', sans-serif",
+                  size: 12,
+                  weight: '600'
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartData() {
+      if (!scenarioChartInstance) return;
+
+      const values = appState.showNetCash ? [2.75, 11.90, 16.50] : [23.75, 32.90, 37.50];
+      scenarioChartInstance.data.datasets[0].data = values;
+      scenarioChartInstance.data.datasets[0].label = appState.showNetCash ? 'Caixa Líquido (US$ M)' : 'Caixa Bruto Final (US$ M)';
+      scenarioChartInstance.update();
+    }
+  </script>
+</body>
+</html>
